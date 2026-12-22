@@ -31,3 +31,21 @@ test('event schedule JSON retains calendar dates in its recurrence', () => {
   assert.deepEqual(restored.toJSON().recurrence.exclude, [{ dates: ['2025-01-02'] }]);
   assert.deepEqual(restored.occurrences().map(value => value.toPlainDate().toString()), ['2025-01-01', '2025-01-03']);
 });
+
+test('event windows retain week-year spillover and Gregorian SKIP dates after JSON restoration', () => {
+  for (const [rruleString, day] of [
+    ['DTSTART:20270101T090000Z\nRRULE:FREQ=YEARLY;BYWEEKNO=53;COUNT=1', '2027-01-01'],
+    ['DTSTART:20260131T090000Z\nRRULE:RSCALE=GREGORIAN;FREQ=MONTHLY;BYMONTHDAY=31;SKIP=BACKWARD;COUNT=6', '2026-02-28'],
+    ['DTSTART:20260101T090000Z\nRRULE:RSCALE=GREGORIAN;FREQ=MONTHLY;BYMONTH=4;BYMONTHDAY=-31;SKIP=BACKWARD', '2026-03-31'],
+  ]) {
+    const recurrence = Recurrence.parse({ rruleString });
+    const start = day + 'T09:00:00Z';
+    const events = EventSet.fromJSON({ kind: 'event-set', id: 'bounds', version: '1', members: [
+      { id: 'window', kind: 'interval', start, end: day + 'T09:00:01Z' },
+    ] });
+    const schedule = new EventSchedule({ events, recurrence, timezone: 'UTC', transform: { kind: 'during' } });
+    for (const value of [schedule, EventSchedule.fromJSON(JSON.parse(JSON.stringify(schedule)))]) {
+      assert.deepEqual(value.occurrences().map(date => date.toInstant().toString()), [start], rruleString);
+    }
+  }
+});
