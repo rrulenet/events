@@ -1,6 +1,6 @@
 {
   "name": "@rrulenet/events",
-  "version": "0.2.5",
+  "version": "0.3.0",
   "description": "Event-set projection layer for contextual scheduling with @rrulenet/recurrence.",
   "license": "MIT",
   "type": "module",
@@ -44,11 +44,11 @@
     "typecheck": "tsc -p tsconfig.json"
   },
   "dependencies": {
-    "@rrulenet/recurrence": "^0.2.5"
+    "@rrulenet/recurrence": "^0.3.0"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",
-    "tsdown": "^0.23.11",
+    "tsdown": "^0.23.13",
     "typescript": "6.0.3"
   },
   "engines": {
