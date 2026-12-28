@@ -1,5 +1,4 @@
 import { Recurrence, type RecurrenceJsonOptions } from '@rrulenet/recurrence';
-import { Temporal } from 'temporal-polyfill';
 
 import { EventSet, type EventWindow } from './EventSet.ts';
 import { validateEventScheduleJson } from './validation.ts';

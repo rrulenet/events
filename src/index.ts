@@ -1,3 +1,5 @@
+/// <reference lib="esnext.temporal" preserve="true" />
+
 export { EventSet } from './EventSet.ts';
 export type { EventWindow } from './EventSet.ts';
 export { EventSchedule } from './EventSchedule.ts';

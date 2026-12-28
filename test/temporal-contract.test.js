@@ -1,6 +1,5 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { Temporal } from 'temporal-polyfill';
 import { Recurrence } from '@rrulenet/recurrence';
 import { EventSchedule, EventSet } from '../dist/index.mjs';
 
@@ -52,4 +51,21 @@ test('legacy event recurrence needs an explicit migration choice', () => {
   delete legacy.recurrence.temporalVersion;
   assert.throws(() => EventSchedule.fromJSON(legacy), /migration choice/);
   assert.deepEqual(utc(EventSchedule.fromJSON(legacy, {legacy: 'calendar'})), utc(schedule));
+});
+
+test('native event windows preserve nanosecond bounds and exclude the exact end after JSON', () => {
+  const start = instant('2026-10-25T00:59:59.123456789Z');
+  const end = start.add({ seconds: 1 });
+  const set = events(start.toString(), end.toString());
+  const [window] = set.windows('Europe/Paris');
+  assert.ok(window.start instanceof globalThis.Temporal.ZonedDateTime);
+  assert.ok(window.end instanceof globalThis.Temporal.ZonedDateTime);
+  assert.equal(window.start.epochNanoseconds, start.epochNanoseconds);
+  assert.equal(window.end.epochNanoseconds, end.epochNanoseconds);
+  const recurrence = Recurrence.elapsed({ start, every: 'PT1S', count: 2 });
+  const schedule = new EventSchedule({ events: set, recurrence, timezone: 'Europe/Paris', transform: { kind: 'during' } });
+  const restored = EventSchedule.fromJSON(JSON.parse(JSON.stringify(schedule.toJSON())));
+  const projected = restored.between(start, end, true);
+  assert.ok(projected.every(value => value instanceof globalThis.Temporal.ZonedDateTime));
+  assert.deepEqual(projected.map(value => value.epochNanoseconds), [start.epochNanoseconds]);
 });

@@ -1,5 +1,3 @@
-import { Temporal } from 'temporal-polyfill';
-
 import { EVENT_ERROR_CODES, eventError } from './errors.ts';
 import { parseTemporalBoundary, validateEventSetJson } from './validation.ts';
 import type { EventSetJson, EventSetMemberJson } from './types.ts';

@@ -1,5 +1,4 @@
 import { Recurrence, type RecurrenceJsonOptions } from '@rrulenet/recurrence';
-import { Temporal } from 'temporal-polyfill';
 
 import { EVENT_ERROR_CODES, eventError } from './errors.ts';
 import type {

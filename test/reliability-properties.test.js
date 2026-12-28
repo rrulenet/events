@@ -1,6 +1,5 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { Temporal } from 'temporal-polyfill';
 import { Recurrence } from '@rrulenet/recurrence';
 import { EventSet, EventSchedule, EVENT_ERROR_CODES } from '../dist/index.mjs';
 
