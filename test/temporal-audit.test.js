@@ -49,3 +49,16 @@ test('event windows retain week-year spillover and Gregorian SKIP dates after JS
     }
   }
 });
+
+test('event windows select Indian calendar Tuesdays after month-day filtering', () => {
+  const recurrence = Recurrence.parse({
+    rruleString: 'DTSTART:20250101T091523Z\nRRULE:FREQ=MONTHLY;RSCALE=INDIAN;BYMONTHDAY=1,2,3;BYDAY=TU;BYSECOND=23',
+  });
+  const events = EventSet.fromJSON({ kind: 'event-set', id: 'dates', version: '1', members: [
+    { id: 'april', kind: 'interval', start: '2025-04-01T00:00:00Z', end: '2025-05-01T00:00:00Z' },
+  ] });
+  const schedule = new EventSchedule({ events, recurrence, timezone: 'UTC', transform: { kind: 'during' } });
+  for (const value of [schedule, EventSchedule.fromJSON(schedule.toJSON())]) {
+    assert.deepEqual(value.occurrences().map(date => date.toInstant().toString()), ['2025-04-22T09:15:23Z']);
+  }
+});
